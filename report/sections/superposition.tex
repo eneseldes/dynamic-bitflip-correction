@@ -1,0 +1,28 @@
+\subsection{The syndrome measurement preserves superposition}
+\label{sec:superposition}
+
+The superposition experiment examined whether an error can be located without disturbing the encoded state. Table~\ref{tab:superposition} shows the outcome for each combination of errors. The measurement returned 0 in all 1000 runs of every case, and the measured syndromes were those expected from the parities.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Superposition experiment. An intact superposition always returns 0.}
+  \label{tab:superposition}
+  \begin{tabular}{lccc}
+    \toprule
+    Flipped qubits & Syndrome $s_0s_1$ & Runs with result 0 & Runs with result 1 \\
+    \midrule
+    None & 00 & 1000 & 0 \\
+    $d_0$ & 10 & 1000 & 0 \\
+    $d_1$ & 11 & 1000 & 0 \\
+    $d_2$ & 01 & 1000 & 0 \\
+    $d_0$, $d_1$ & 01 & 1000 & 0 \\
+    $d_0$, $d_2$ & 11 & 1000 & 0 \\
+    $d_1$, $d_2$ & 10 & 1000 & 0 \\
+    $d_0$, $d_1$, $d_2$ & 00 & 1000 & 0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+If the syndrome measurement had revealed the encoded value, the superposition would have collapsed and about half of the runs would have returned 1. The complete absence of this result shows that the ancilla qubits carried only parity information. The mid-circuit measurement therefore located the error and left the superposition intact.
+
+It is important to note what this experiment does not show. The result is also 0 for two and three errors, although the code cannot correct these cases. The reason is that a logical bit flip exchanges $\ket{000}$ and $\ket{111}$, which leaves their equal superposition unchanged. The experiment is thus sensitive to a loss of superposition but not to bit flips. The ability of the code to correct bit flips is evaluated in the next experiment, which starts from logical $\ket{0}$.

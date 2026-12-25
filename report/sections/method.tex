@@ -1,0 +1,61 @@
+\section{Method}
+\label{sec:method}
+
+The circuit was written in Qiskit~2.6.3~\cite{qiskit2024} and executed on the Qiskit Aer~0.18.4 simulator. Simulation was chosen because it allows errors to be placed exactly where they are needed, while all other operations remain ideal. The circuit uses three data qubits ($d_0$, $d_1$, $d_2$) and two ancilla qubits ($a_0$, $a_1$). A two-bit classical register stores the syndrome, and a three-bit register stores the final measurement of the data qubits.
+
+\subsection{Circuit design}
+
+Figure~\ref{fig:circuit} shows the complete circuit for the example of an error on $d_1$. The vertical barriers separate its five stages: encoding, error, syndrome extraction, correction and final measurement.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\textwidth]{circuit.png}
+  \caption{Dynamic circuit for the three-qubit bit-flip code, shown with an error on $d_1$. The boxes labelled \emph{If} contain the gates that depend on the measured syndrome.}
+  \label{fig:circuit}
+\end{figure}
+
+\paragraph{Encoding.} The logical state is first prepared on $d_0$. Two CNOT gates controlled by $d_0$ then spread this state over the three data qubits:
+\begin{equation}
+  a\ket{0}+b\ket{1} \;\longrightarrow\; a\ket{000}+b\ket{111}.
+\end{equation}
+The result is an entangled state and not three copies of the original qubit, so the encoding does not conflict with the no-cloning theorem.
+
+\paragraph{Error.} An error is introduced by applying an $X$ gate to one or more data qubits. The case without an error is also included as a reference.
+
+\paragraph{Syndrome extraction.} Each ancilla qubit receives the parity of two neighbouring data qubits through two CNOT gates:
+\begin{equation}
+  s_0 = d_0 \oplus d_1, \qquad s_1 = d_1 \oplus d_2 .
+\end{equation}
+Both ancilla qubits are then measured while the data qubits remain unmeasured. A parity states only whether two qubits agree. The states $\ket{000}$ and $\ket{111}$ give the same parities, so the measurement reveals nothing about the encoded value.
+
+\paragraph{Correction.} The measured syndrome selects the correction according to Table~\ref{tab:syndrome}. Each row with an error corresponds to one conditional block, which is written with the \texttt{if\_test} instruction of Qiskit. At most one block is executed in each run. The correction is applied before the circuit ends, which makes the circuit dynamic.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Correction selected by each syndrome. The register value is $s_0+2s_1$.}
+  \label{tab:syndrome}
+  \begin{tabular}{ccclc}
+    \toprule
+    $s_0$ & $s_1$ & Register value & Interpretation & Correction \\
+    \midrule
+    0 & 0 & 0 & No error & None \\
+    1 & 0 & 1 & $d_0$ flipped & $X$ on $d_0$ \\
+    1 & 1 & 3 & $d_1$ flipped & $X$ on $d_1$ \\
+    0 & 1 & 2 & $d_2$ flipped & $X$ on $d_2$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Limitation of the code.} Two bits can distinguish only four cases, so the table assumes that at most one qubit is flipped. Two errors produce the same syndrome as a single error on the remaining qubit. The correction then flips this third qubit and completes a logical error. Three errors leave both parities at zero and are not detected.
+
+\subsection{Superposition experiment}
+\label{sec:method-superposition}
+
+The first experiment tested whether the syndrome measurement preserves a superposition. A Hadamard gate was applied to $d_0$ in order to prepare $\ket{+}=(\ket{0}+\ket{1})/\sqrt{2}$ before encoding. After the correction, the encoding was reversed, a second Hadamard gate was applied to $d_0$, and $d_0$ was measured. An intact superposition always returns 0 in this procedure, whereas a collapsed superposition returns 0 and 1 with equal probability. All eight combinations of errors on the three data qubits were tested with 1000 runs each.
+
+\subsection{Random-error experiment}
+\label{sec:method-noise}
+
+The second experiment measured the logical error rate when errors occur at random. An identity gate was placed on each data qubit in the error stage, and an Aer noise model applied an $X$ error to each of these gates independently with probability $p$. The circuit was run without transpilation, because circuit optimisation can remove identity gates and the noise attached to them. All other gates and measurements were ideal.
+
+The probability $p$ was varied from 0 to 0.5 in steps of 0.05, with 20\,000 runs at each value. Every run started in logical $\ket{0}$, and every final result other than 000 was counted as a logical error. A separate random seed was used for each value of $p$. The seeds were spaced by more than the number of runs, because neighbouring seeds were found to produce almost identical samples in Aer. This spacing ensured that the points were statistically independent.

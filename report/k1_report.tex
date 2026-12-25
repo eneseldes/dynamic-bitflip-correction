@@ -1,0 +1,34 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../figures/}}
+\newcommand{\ket}[1]{\lvert #1 \rangle}
+
+\title{Real-Time Correction of Bit-Flip Errors\\ Using a Dynamic Quantum Circuit}
+\author{Enes Elde\c{s}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+% Section numbers follow the outline of the joint report.
+\setcounter{section}{2}
+\input{sections/method}
+\section{Results}
+\label{sec:results}
+\setcounter{subsection}{1}
+\input{sections/superposition}
+\input{sections/noise_sweep}
+
+\begin{thebibliography}{9}
+\bibitem{qiskit2024} A.~Javadi-Abhari \emph{et al.}, ``Quantum computing with Qiskit,'' arXiv:2405.08810, 2024.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,40 @@
+\subsection{The code reduces the error rate for all \texorpdfstring{$p$}{p} below 0.5}
+\label{sec:noise}
+
+The random-error experiment measured how much protection the code provides when each data qubit is flipped with probability $p$. The expected result follows from the limitation described in Section~\ref{sec:method}. The code corrects any single error and fails when two or three qubits are flipped. The logical error rate is therefore the sum of these two probabilities:
+\begin{equation}
+  P_{\mathrm{L}} = 3p^2(1-p) + p^3 = 3p^2 - 2p^3 .
+  \label{eq:logical}
+\end{equation}
+An unprotected qubit fails with probability $p$. The code is beneficial wherever $P_{\mathrm{L}}<p$, which holds for $0<p<0.5$.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.62\textwidth]{noise_sweep.png}
+  \caption{Logical error rate as a function of the bit-flip probability per qubit. The simulated points follow the theoretical curve and lie below the line for an unprotected qubit until $p=0.5$.}
+  \label{fig:noise}
+\end{figure}
+
+Figure~\ref{fig:noise} compares the simulated error rate with Equation~\eqref{eq:logical} and with an unprotected qubit, and Table~\ref{tab:noise} lists selected values. The simulation is in close agreement with the theory. The largest difference is only 0.0045, at $p=0.30$, and every point lies within 1.6 standard errors of the theoretical value. The remaining differences are thus consistent with the statistical variation expected from 20\,000 runs. This agreement also confirms that single errors were corrected, because any uncorrected single error would have raised the simulated rate above the curve.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Logical error rate for selected values of $p$. The last column is $p$ divided by the simulated rate.}
+  \label{tab:noise}
+  \begin{tabular}{cccc}
+    \toprule
+    $p$ (unprotected) & Simulated & Theory & Improvement \\
+    \midrule
+    0.05 & 0.0077 & 0.0073 & 6.5 \\
+    0.10 & 0.0267 & 0.0280 & 3.7 \\
+    0.20 & 0.1010 & 0.1040 & 2.0 \\
+    0.30 & 0.2205 & 0.2160 & 1.4 \\
+    0.40 & 0.3500 & 0.3520 & 1.1 \\
+    0.50 & 0.4977 & 0.5000 & 1.0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The benefit of the code depends strongly on $p$. At $p=0.05$, the lowest non-zero value tested, the error rate fell from 0.05 to 0.0077, which is an improvement of 6.5 times. The improvement was only 1.4 times at $p=0.30$, and it disappeared at $p=0.50$. This trend arises because the logical error rate is dominated by the term $3p^2$ when $p$ is small. Two simultaneous errors are then rare, and nearly all errors are single errors that the code can correct. These results suggest that the code is most valuable for qubits that are already fairly reliable.
+
+One limitation of this experiment is that only the data qubits were noisy. The CNOT gates and measurements of a real device also introduce errors, and these errors can corrupt the syndrome itself. The improvement on real hardware is therefore expected to be smaller than the values reported here.

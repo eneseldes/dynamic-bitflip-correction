@@ -1,0 +1,9 @@
+error,syndrome_s0s1,shots,measured_0,measured_1,passed
+none,00,1000,1000,0,True
+d0,10,1000,1000,0,True
+d1,11,1000,1000,0,True
+d2,01,1000,1000,0,True
+d0+d1,01,1000,1000,0,True
+d0+d2,11,1000,1000,0,True
+d1+d2,10,1000,1000,0,True
+d0+d1+d2,00,1000,1000,0,True
